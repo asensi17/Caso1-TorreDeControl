@@ -31,13 +31,12 @@ public:
     void cerrarPanel();
 
 private:
-    // Datos de cada avión que espera pista para poder devolverle su pista
-    // y calcular cuánto tiempo estuvo esperando.
+    // Datos de cada petición de pista para devolver su pista y medir la espera.
     struct Solicitud {
         int id = 0;
         int idAvion = -1;
+        bool esAterrizaje = false;
         std::chrono::steady_clock::time_point llegada{};
-        bool lista = false;
         int pista = -1;
     };
 
@@ -56,13 +55,14 @@ private:
     std::mutex _mPistas;
     std::condition_variable _cvPistas;
 
-    // -1 significa pista libre; cualquier otro valor es el id del avión que la ocupa.
+    // -1 indica pista libre; en otro caso guarda el idAvion que la tiene ocupada.
     std::vector<int> _pistaAvion;
     int _pistasOcupadas = 0;
 
     int _contadorSolicitudes = 0;
-    std::deque<Solicitud> _colaAterrizajes;
-    std::deque<Solicitud> _colaDespegues;
+    std::deque<Solicitud> _colaAterrizajes;   // Solo peticiones pendientes
+    std::deque<Solicitud> _colaDespegues;     // Solo peticiones pendientes
+    std::vector<Solicitud> _solicitudesListas; // Peticiones ya asignadas esperando ser recogidas
 
     // Para alternar cuando haya aterrizajes y despegues esperando a la vez.
     bool _ultimoFueAterrizaje = true;
