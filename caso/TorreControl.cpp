@@ -24,8 +24,8 @@ int TorreControl::buscarPistaLibre() const {
 }
 
 void TorreControl::revisarInvariante(const std::string& punto) {
-    // Contamos cuántas pistas figuran ocupadas realmente para comprobar que
-    // nunca superamos el total y que _pistasOcupadas cuadra con el vector.
+    // Contamos cuántas pistas tienen un avión asignado y comprobamos que
+    // _pistasOcupadas nunca se salga de [0, _numPistas] ni se desajuste.
     int ocupadasReales = 0;
     for (int i = 0; i < _numPistas; ++i) {
         if (_pistaAvion[static_cast<size_t>(i)] != -1) {
@@ -45,25 +45,26 @@ void TorreControl::intentarAsignar() {
 
     bool asignoAlgo = false;
 
+    // Reparte pistas mientras haya alguna libre y quede alguna solicitud pendiente.
     while (true) {
         int pista = buscarPistaLibre();
         if (pista == -1) {
-            break;  // No hay pistas libres ahora mismo.
+            break;
         }
 
         bool hayAterrizaje = !_colaAterrizajes.empty();
         bool hayDespegue = !_colaDespegues.empty();
         if (!hayAterrizaje && !hayDespegue) {
-            break;  // Nadie esperando pista.
+            break;
         }
 
-        // Decidimos de qué cola sacamos el siguiente avión (siempre el primero de su cola = FIFO).
+        // Elegimos de qué cola sale el siguiente avión (siempre el primero de su cola = FIFO).
         bool tomarAterrizaje = false;
         if (_inanicion) {
-            // En modo fallo de inanición, los aterrizajes pasan siempre antes si hay alguno.
+            // En modo --fallo inanicion, siempre pasan aterrizajes si hay alguno esperando.
             tomarAterrizaje = hayAterrizaje;
         } else if (hayAterrizaje && hayDespegue) {
-            // En funcionamiento normal, alternamos si ambos tipos están esperando.
+            // En modo normal, alternamos estrictamente cuando ambos tipos esperan.
             tomarAterrizaje = !_ultimoFueAterrizaje;
         } else {
             tomarAterrizaje = hayAterrizaje;
@@ -78,22 +79,17 @@ void TorreControl::intentarAsignar() {
             _colaDespegues.pop_front();
         }
 
-        // Marcamos la pista como ocupada por este avión y avisamos al hilo que esperaba.
+        // Ocupamos la pista con este avión y actualizamos el estado del monitor.
         _pistaAvion[static_cast<size_t>(pista)] = sol.idAvion;
         ++_pistasOcupadas;
         _ultimoFueAterrizaje = tomarAterrizaje;
 
+        // Guardamos la petición ya asignada fuera de las colas de espera para no reasignarla.
         sol.pista = pista;
-        sol.lista = true;
-
-        // Guardamos la solicitud ya marcada como lista para que el hilo recoja su pista y tiempo.
-        if (tomarAterrizaje) {
-            _colaAterrizajes.push_front(sol);
-        } else {
-            _colaDespegues.push_front(sol);
-        }
-
+        _solicitudesListas.push_back(sol);
         asignoAlgo = true;
+
+        // Si usáis _ctx.traza o _ctx.vigilante al asignar pista, aquí es buen sitio.
         revisarInvariante("trasAsignar");
     }
 
@@ -113,8 +109,10 @@ int TorreControl::pedirPista(int idAvion, bool esAterrizaje) {
     Solicitud sol;
     sol.id = ++_contadorSolicitudes;
     sol.idAvion = idAvion;
+    sol.esAterrizaje = esAterrizaje;
     sol.llegada = std::chrono::steady_clock::now();
 
+    // Entra al final de su cola para mantener orden FIFO dentro de cada tipo.
     if (esAterrizaje) {
         _colaAterrizajes.push_back(sol);
     } else {
@@ -123,13 +121,12 @@ int TorreControl::pedirPista(int idAvion, bool esAterrizaje) {
 
     intentarAsignar();
 
-    // Esperamos hasta que a esta solicitud concreta se le haya asignado pista.
-    auto& cola = esAterrizaje ? _colaAterrizajes : _colaDespegues;
     int idBuscado = sol.id;
 
+    // Espera hasta que intentarAsignar() mueva esta solicitud a _solicitudesListas.
     _cvPistas.wait(lock, [&]() {
-        for (const auto& item : cola) {
-            if (item.id == idBuscado && item.lista) {
+        for (const auto& item : _solicitudesListas) {
+            if (item.id == idBuscado) {
                 return true;
             }
         }
@@ -139,12 +136,12 @@ int TorreControl::pedirPista(int idAvion, bool esAterrizaje) {
     int pistaAsignada = -1;
     auto espera = std::chrono::steady_clock::now() - sol.llegada;
 
-    // Sacamos ya la solicitud atendida de la cola y recuperamos la pista asignada.
-    for (auto it = cola.begin(); it != cola.end(); ++it) {
+    // Recogemos la pista asignada y sacamos ya la solicitud de _solicitudesListas.
+    for (auto it = _solicitudesListas.begin(); it != _solicitudesListas.end(); ++it) {
         if (it->id == idBuscado) {
             pistaAsignada = it->pista;
             espera = std::chrono::steady_clock::now() - it->llegada;
-            cola.erase(it);
+            _solicitudesListas.erase(it);
             break;
         }
     }
@@ -182,7 +179,7 @@ void TorreControl::soltarPista(int pista, int idAvion) {
                          " ocupada por " + std::to_string(_pistaAvion[idx]));
     }
 
-    // Liberamos la pista y comprobamos si algún avión en espera puede entrar ahora.
+    // Liberamos la pista y comprobamos si puede entrar el siguiente avión en espera.
     _pistaAvion[idx] = -1;
     --_pistasOcupadas;
     revisarInvariante("trasSoltarPista");
