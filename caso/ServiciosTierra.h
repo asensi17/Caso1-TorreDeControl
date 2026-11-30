@@ -1,49 +1,46 @@
+#pragma once // Sirve para ser utilizado solo una vez
 
-#pragma once
-
+#include "Contexto.h"
+#include <chrono>
 #include <mutex>
 #include <condition_variable>
 #include <queue>
-#include <unordered_map>
-#include <string>
+#include <vector>
 
-#include "Estadisticas.h"
-#include "Vigilante.h"
-
-using namespace std;
+class TorreControl;
 
 class ServiciosTierra {
-
 private:
 
-    struct Servicio {
-        int idAvion;
-        string tipo;
-        int duracionMs;
+    // Datos de cada trabajo
+    struct Trabajo {
+        int avion;
+        int duracion;
     };
 
+    const Contexto& ctx;
+    TorreControl& torre;
+
     int capacidad;
-    bool cerrada = false;
+    bool cerrado = false;
 
-    queue<Servicio> cola;
-    unordered_map<int, int> pendientes;
+    std::queue<Trabajo> cola;
+    std::vector<int> pendientes;
+    std::vector<std::chrono::steady_clock::time_point> inicio;
 
-    mutex mtx;
+    std::mutex m;
+    std::condition_variable cv;
 
-    condition_variable hayEspacio;
-    condition_variable hayTrabajo;
-    condition_variable serviciosTerminados;
-
-    Estadisticas& estadisticas;
-    Vigilante& vigilante;
+    void encolar(int avion, int duracion);
 
 public:
 
-    ServiciosTierra(int capacidad,
-        Estadisticas& estadisticas,
-        Vigilante& vigilante);
+    ServiciosTierra(const Contexto& ctx, int capacidad,
+        int aviones, TorreControl& torre);
 
-    void encargarYEsperarServicios(int idAvion);
-    void ejecutarOperario();
-    void cerrarCola();
+    void encargarServicios(int idAvion);
+    void esperarServicios(int idAvion);
+    bool tienePendientes(int idAvion);
+    void operario(int id);
+    void cerrar();
 };
