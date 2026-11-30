@@ -33,3 +33,53 @@ Registro de las consultas realizadas a la IA por cada miembro del grupo (apartad
 - **Qué se incorporó**: En `main.cpp` separé los `join()`. Primero espero a que terminen los aviones, después llamo a `servicios.cerrar()` y `torre.cerrarPanel()`, y por último hago `join()` de los operarios, las pantallas y el operador.
 
 - **Qué se descartó o corrigió y por qué**: También se planteó usar `detach()` para los hilos que se ejecutan en segundo plano, pero lo descarté porque el enunciado pide que todos los hilos se cierren correctamente y de forma controlada.
+
+---
+
+## Persona 4 — ServiciosTierra
+
+### Consulta 1 — Simplificación del código de ServiciosTierra
+
+- **Fecha**: 24/11/2026
+- **Miembro del equipo**: Persona 4
+- **Herramienta usada**: ChatGPT
+- **Prompt exacto**:
+  > simplifica el codigo.
+
+- **Respuesta obtenida**: ChatGPT propuso una implementación más sencilla de los servicios de tierra utilizando una cola, un mutex, una variable de condición y un vector para guardar los servicios pendientes de cada avión.
+
+- **Qué se incorporó**: La estructura de la cola de trabajos, el contador de servicios pendientes y las funciones para añadir trabajos y esperar a que terminen.
+
+- **Qué se descartó o corrigió y por qué**: Se intentó reducir el uso de elementos de C++ que no entendía bien para que el código fuera más fácil de seguir y explicar.
+
+---
+
+### Consulta 2 — Uso de referencias en C++
+
+- **Fecha**: 24/11/2026
+- **Miembro del equipo**: Persona 4
+- **Herramienta usada**: ChatGPT
+- **Prompt exacto**:
+  > Si quito los & no pasa nada no?
+
+- **Respuesta obtenida**: Me explicó que las referencias permiten utilizar los objetos originales en lugar de crear copias de ellos. En algunos casos no se pueden quitar porque necesitamos compartir los mismos objetos entre varias clases.
+
+- **Qué se incorporó**: Se mantuvieron las referencias de Contexto y TorreControl para poder acceder a las estadísticas, al vigilante y al contador de operaciones.
+
+- **Qué se descartó o corrigió y por qué**: Se descartó quitar todas las referencias porque era necesario utilizar los mismos objetos que el resto del programa.
+
+---
+
+### Consulta 3 — Comprobar la compilación del proyecto
+
+- **Fecha**: 30/11/2026
+- **Miembro del equipo**: Persona 4
+- **Herramienta usada**: ChatGPT
+- **Prompt exacto**:
+  > Como compruebo que compila
+
+- **Respuesta obtenida**: Me explicó cómo configurar y compilar el proyecto utilizando CMake. También me indicó cómo solucionar un problema con la configuración antigua de la carpeta build.
+
+- **Qué se incorporó**: Se compiló el proyecto completo después de unir los cambios de las distintas ramas y se hizo una prueba con 30 aviones.
+
+- **Qué se descartó o corrigió y por qué**: Durante la prueba apareció un error en el contador de operaciones. Se comprobó que las funciones encargadas de contar las operaciones todavía estaban pendientes de implementar en TorreControl, por lo que no era necesario modificar ServiciosTierra por ese error.
