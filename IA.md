@@ -44,7 +44,7 @@ Registro de las consultas realizadas a la IA por cada miembro del grupo (apartad
 - **Miembro del equipo**: Persona 4
 - **Herramienta usada**: ChatGPT
 - **Prompt exacto**:
-  > simplifica el codigo.
+  > Dame una idea de como simplificar el codigo.
 
 - **Respuesta obtenida**: ChatGPT propuso una implementación más sencilla de los servicios de tierra utilizando una cola, un mutex, una variable de condición y un vector para guardar los servicios pendientes de cada avión.
 
