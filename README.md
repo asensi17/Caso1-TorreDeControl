@@ -48,3 +48,70 @@ build\competicion\Release\competicion.exe --hilos 8 --veces 5
 ```
 
 Se utilizarán 8 hilos para la competición, ya que han obtenido el mejor resultado de las configuraciones probadas, con una mediana de 988,508 ms.
+
+## Guía rápida de ejecución y demostración
+
+Ejecutar los siguientes comandos desde la carpeta principal del proyecto en CMD de Windows.
+
+### Compilar
+
+```cmd
+cmake -S . -B build
+cmake --build build --config Debug
+```
+
+### Versión normal
+
+```cmd
+build\caso\Debug\aeropuerto.exe
+```
+
+### Modo carrera
+
+```cmd
+build\caso\Debug\aeropuerto.exe --fallo carrera
+```
+
+### Modo interbloqueo
+
+```cmd
+build\caso\Debug\aeropuerto.exe --fallo interbloqueo
+```
+
+### Modo inanición
+
+```cmd
+build\caso\Debug\aeropuerto.exe --pistas 1 --puertas 40 --aviones 40
+build\caso\Debug\aeropuerto.exe --fallo inanicion --pistas 1 --puertas 40 --aviones 40
+```
+
+### Pruebas de estrés
+
+```cmd
+build\caso\Debug\aeropuerto.exe --estres 10
+build\caso\Debug\aeropuerto.exe --fallo carrera --estres 10
+build\caso\Debug\aeropuerto.exe --fallo interbloqueo --estres 10
+build\caso\Debug\aeropuerto.exe --fallo inanicion --estres 10
+```
+
+### Experimento de puertas
+
+```cmd
+build\caso\Debug\aeropuerto.exe --puertas 1
+build\caso\Debug\aeropuerto.exe --puertas 8
+```
+
+### Prueba del semáforo
+
+```cmd
+build\prueba_semaforo\Debug\prueba_semaforo.exe
+```
+
+### Competición
+
+```cmd
+cmake --build build --config Release
+build\competicion\Release\competicion.exe --comprobar
+build\competicion\Release\competicion.exe --hilos 8 --veces 5
+```
+
