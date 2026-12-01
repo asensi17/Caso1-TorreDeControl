@@ -83,3 +83,29 @@ Registro de las consultas realizadas a la IA por cada miembro del grupo (apartad
 - **Qué se incorporó**: Se compiló el proyecto completo después de unir los cambios de las distintas ramas y se hizo una prueba con 30 aviones.
 
 - **Qué se descartó o corrigió y por qué**: Durante la prueba apareció un error en el contador de operaciones. Se comprobó que las funciones encargadas de contar las operaciones todavía estaban pendientes de implementar en TorreControl, por lo que no era necesario modificar ServiciosTierra por ese error.
+
+---
+
+## Persona 4 — Consultas adicionales (01/12/2026)
+
+- **Herramienta:** ChatGPT.
+- **Prompt exacto:** «Comenta este codigo super detallado como ayer rapido» (acompañado del código de main.cpp).
+- **Respuesta e incorporación:** versión comentada del código, con explicaciones de los hilos, el cierre y los invariantes. No se solicitó cambiar su funcionamiento.
+- **Archivos y commit:** caso/main.cpp, 11b942b. No se solicitó una alternativa funcional.
+
+- **Herramienta:** ChatGPT.
+- **Prompt exacto:** «Este ahora» (acompañado del código de Avion.cpp).
+- **Respuesta e incorporación:** comentarios explicativos sobre el constructor, aterrizaje, servicios, despegue e interbloqueo. No se solicitó cambiar el funcionamiento.
+- **Archivos y commit:** caso/Avion.cpp, 11b942b.
+
+- **Herramienta:** ChatGPT.
+- **Prompt exacto:** «Da error que tengo que cambiar» (acompañado de la salida de compilación con C3489).
+- **Respuesta e incorporación:** quitar la captura redundante de t en la lambda de Producto.cpp. Se descartó capturar t por referencia porque cada hilo necesita su propia copia.
+- **Archivos y commit:** competicion/Producto.cpp, bd146a7.
+
+- **Herramienta:** ChatGPT.
+- **Prompt exacto:** «Exponemos ahora en 10 minutos. Pasa las cosas que falta para subirlo a github».
+- **Respuesta e incorporación:** borradores de documentación y comandos de pruebas a partir del enunciado y del repositorio. Los resultados aún no medidos se dejaron pendientes, sin inventarlos.
+- **Archivos:** DISENO.md, EXPERIMENTOS.md, README.md, IA.md. El commit se podrá identificar con git log después de subirlos.
+
+Nota: este anexo no sustituye el registro completo de las consultas anteriores. Hay que añadir los prompts originales de generación de código y sus commits, corregir cualquier prompt que no sea literal y completar las entradas de todos los miembros.

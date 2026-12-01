@@ -24,3 +24,27 @@ Punto de partida obligatorio para los cinco casos. Cada carpeta genera una bibli
    ./ejemplo --traza
    ./ejemplo --fallo carrera --estres 10
    ./ejemplo --fallo inanicion
+
+## Ejecutar el caso 1
+
+Desde la raíz del proyecto (Windows con Visual Studio):
+
+```cmd
+cmake -S . -B build
+cmake --build build --config Debug
+build\caso\Debug\aeropuerto.exe
+build\caso\Debug\aeropuerto.exe --estres 10
+build\prueba_semaforo\Debug\prueba_semaforo.exe
+```
+
+Parámetros: --aviones, --pistas, --puertas, --cola, --operarios y --pantallas. Modos de fallo: carrera, interbloqueo e inanicion.
+
+## Competición
+
+```cmd
+cmake --build build --config Release
+build\competicion\Release\competicion.exe --comprobar
+build\competicion\Release\competicion.exe --hilos 8 --veces 5
+```
+
+Se propone medir la versión con 8 hilos, pendiente de confirmar cuál es la mejor configuración con las mediciones de 1, 2, 4 y 8 hilos.
