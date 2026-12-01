@@ -100,3 +100,4 @@ Al repartir los valores entre varios hilos, cada uno calcula un producto parcial
 
 El 1/12/2026 se utilizó ChatGPT para extraer y explicar los resultados de los cinco archivos de salida aportados (puerta1.txt, puerta8.txt, carrera.txt, interbloqueo.txt e inanicion.txt). No se han inventado resultados de pruebas pendientes.
 
+También se utilizó ChatGPT para incorporar las estadísticas reales de normal40.txt e inanicion40.txt, los tiempos de competición en Release y los datos del procesador proporcionados por el miembro del equipo.
