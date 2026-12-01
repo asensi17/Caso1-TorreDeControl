@@ -3,6 +3,7 @@
 #include "Config.h"
 #include "Contexto.h"
 #include "Estadisticas.h"
+#include "Semaforo.h"
 
 #include <chrono>
 #include <condition_variable>
@@ -10,6 +11,8 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include <atomic>
+#include <shared_mutex>
 
 class TorreControl {
 public:
@@ -67,7 +70,22 @@ private:
     // Para alternar cuando haya aterrizajes y despegues esperando a la vez.
     bool _ultimoFueAterrizaje = true;
 
-    std::mutex _mPanel;
+    // Puertas
+    Semaforo _semPuertas;
+    std::mutex _mPuertas;
+    std::vector<bool> _avionTienePuerta;
+
+    // Panel
+    mutable std::shared_mutex _mPanel;
+    std::vector<std::string> _estadosAviones;
+    std::vector<std::string> _avisos;
+
+    // Cierre del panel
+    std::mutex _mCierrePanel;
     std::condition_variable _cvPanel;
     bool _panelCerrado = false;
+
+    // Operaciones
+    std::atomic<long> _operaciones{ 0 };
+    bool _modoCarrera = false;
 };
