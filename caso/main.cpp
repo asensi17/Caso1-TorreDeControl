@@ -9,73 +9,72 @@
 #include "Vigilante.h"
 
 #include <chrono>
-#include <cstddef>
 #include <string>
 #include <thread>
 #include <vector>
 
-bool ejecutarSimulacion(const Config& config, Estadisticas& estadisticas, Traza& traza, const std::string& etiqueta) {
-    int numAviones = config.entero("aviones", 30);
-    int numPistas = config.entero("pistas", 2);
-    int numPuertas = config.entero("puertas", 4);
-    int capCola = config.entero("cola", 6);
-    int numOperarios = config.entero("operarios", 3);
-    int numPantallas = config.entero("pantallas", 3);
+using namespace std;
 
-    Vigilante vigilante(std::chrono::milliseconds(config.entero("vigilante", 2000)), estadisticas, etiqueta);
+bool ejecutarSimulacion(const Config& config, Estadisticas& estadisticas, Traza& traza, const string& etiqueta) {
+    // Lee los parametros de configuracion o usa los valores por defecto del caso
+    int aviones = config.entero("aviones", 30);
+    int pistas = config.entero("pistas", 2);
+    int puertas = config.entero("puertas", 4);
+    int cola = config.entero("cola", 6);
+    int operarios = config.entero("operarios", 3);
+    int pantallas = config.entero("pantallas", 3);
+
+    Vigilante vigilante(chrono::milliseconds(config.entero("vigilante", 2000)), estadisticas, etiqueta);
     Contexto ctx{config, estadisticas, traza, vigilante};
 
-    TorreControl torre(ctx, numPistas, numPuertas, numAviones);
-    ServiciosTierra servicios(ctx, capCola, numAviones, torre);
-
-    std::vector<Avion> listaAviones;
-    listaAviones.reserve(static_cast<std::size_t>(numAviones));
-    for (int i = 0; i < numAviones; ++i) {
-        listaAviones.emplace_back(i, ctx, torre, servicios);
-    }
+    TorreControl torre(ctx, pistas, puertas, aviones);
+    ServiciosTierra servicios(ctx, cola, aviones, torre);
 
     vigilante.iniciar();
 
-    std::vector<std::thread> hilosOperarios;
-    for (int i = 0; i < numOperarios; ++i) {
-        hilosOperarios.emplace_back(&ServiciosTierra::operario, &servicios, i);
+    // Lanza los hilos de operarios de tierra, pantallas, operador de torre y aviones
+    vector<thread> hilosOperarios;
+    for (int i = 0; i < operarios; i++) {
+        hilosOperarios.push_back(thread(&ServiciosTierra::operario, &servicios, i));
     }
 
-    std::vector<std::thread> hilosPantallas;
-    for (int i = 0; i < numPantallas; ++i) {
-        hilosPantallas.emplace_back(&TorreControl::pantalla, &torre, i);
+    vector<thread> hilosPantallas;
+    for (int i = 0; i < pantallas; i++) {
+        hilosPantallas.push_back(thread(&TorreControl::pantalla, &torre, i));
     }
 
-    std::thread hiloOperador(&TorreControl::operador, &torre);
+    thread hiloOperador(&TorreControl::operador, &torre);
 
-    std::vector<std::thread> hilosAviones;
-    for (int i = 0; i < numAviones; ++i) {
-        hilosAviones.emplace_back(&Avion::ejecutar, &listaAviones[static_cast<std::size_t>(i)]);
+    vector<thread> hilosAviones;
+    for (int i = 0; i < aviones; i++) {
+        Avion a(i, ctx, torre, servicios);
+        hilosAviones.push_back(thread(&Avion::ejecutar, a));
     }
 
-    // Cierre ordenado: aviones -> cerrar cola y panel -> resto de hilos
-    for (auto& t : hilosAviones) {
-        t.join();
+    // Espera primero a que todos los aviones despeguen
+    for (size_t i = 0; i < hilosAviones.size(); i++) {
+        hilosAviones[i].join();
     }
+
+    // Cierra la cola de servicios y el panel para que terminen los demas hilos
     servicios.cerrar();
     torre.cerrarPanel();
 
-    for (auto& t : hilosOperarios) {
-        t.join();
+    for (size_t i = 0; i < hilosOperarios.size(); i++) {
+        hilosOperarios[i].join();
     }
-    for (auto& t : hilosPantallas) {
-        t.join();
+    for (size_t i = 0; i < hilosPantallas.size(); i++) {
+        hilosPantallas[i].join();
     }
     hiloOperador.join();
 
     vigilante.detener();
 
-    // Invariante final
-    long esperadas = 5L * numAviones;
+    // Comprueba el invariante final: 5 operaciones por avion (aterrizaje, 3 servicios y despegue)
+    long esperadas = 5 * aviones;
     long hechas = torre.operaciones();
     if (hechas != esperadas) {
-        estadisticas.violacion("operaciones = " + std::to_string(hechas) + ", esperado " +
-                               std::to_string(esperadas));
+        estadisticas.violacion("operaciones = " + to_string(hechas) + ", esperado " + to_string(esperadas));
     }
 
     return estadisticas.sinViolaciones();

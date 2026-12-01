@@ -1,14 +1,12 @@
 #pragma once
 
 #include "Contexto.h"
-
-class TorreControl;
-class ServiciosTierra;
+#include "TorreControl.h"
+#include "ServiciosTierra.h"
 
 class Avion {
 public:
     Avion(int id, const Contexto& ctx, TorreControl& torre, ServiciosTierra& servicios);
-
     void ejecutar();
 
 private:
