@@ -45,11 +45,14 @@ void Semaforo::release() {
 bool Semaforo::tryAcquireFor(std::chrono::milliseconds plazo) {
     std::unique_lock<std::mutex> lock(_m);
 
-    // Espera como máximo 'plazo' hasta que haya algún permiso (_valor > 0).
-    // Si wait_for devuelve false, se acabó el tiempo y no llegó a haber hueco
-    if (!_cv.wait_for(lock, plazo, [this]() {
-        return _valor > 0;
-        })) {
+    // Guardamos en hayPermiso si consiguió permiso a tiempo (true o false)
+    bool hayPermiso = _cv.wait_for(lock, plazo, [this]() {
+        return _valor > 0; // Devuelve Booleano
+    });
+
+    // Si no hay permisos dentro del plazo
+    if (!hayPermiso) {
+        // Se acabó el tiempo y no llegó a haber hueco: devolvemos false sin tocar _valor
         return false;
     }
 
