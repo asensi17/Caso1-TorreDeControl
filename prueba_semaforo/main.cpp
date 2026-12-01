@@ -50,7 +50,7 @@ int main() {
     // 1. Probamos nuestro Semaforo con valor inicial 3
     Semaforo mio(3);
     if (!probarLimiteTres(mio)) {
-        std::cout << "FALLO en Semaforo (más de 3 hilos a la vez)\n";
+        std::cout << "FALLO en Semaforo (mas de 3 hilos a la vez)\n";
         return 1;
     }
 
@@ -64,7 +64,7 @@ int main() {
     // 2. Probamos std::counting_semaphore<3> con valor inicial 3
     std::counting_semaphore<3> estandar(3);
     if (!probarLimiteTres(estandar)) {
-        std::cout << "FALLO en counting_semaphore (más de 3 hilos a la vez)\n";
+        std::cout << "FALLO en counting_semaphore (mas de 3 hilos a la vez)\n";
         return 1;
     }
 
