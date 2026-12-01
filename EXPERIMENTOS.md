@@ -72,12 +72,31 @@ Salida relevante:
 --estres 10: 10 OK, 0 con invariantes rotos (misma configuración en todas).
 ```
 
-El modo da prioridad a los aterrizajes cuando hay solicitudes de ambos tipos. Esto puede retrasar los despegues sin romper el contador de operaciones. Que las diez ejecuciones terminen correctamente no demuestra ni descarta la inanición. Falta comparar la espera máxima de despegue con la configuración del enunciado (`--pistas 1 --puertas 40 --aviones 40`), con y sin `--fallo inanicion`.
+El modo da prioridad a los aterrizajes cuando hay solicitudes de ambos tipos. Esto puede retrasar los despegues sin romper el contador de operaciones. Que las diez ejecuciones terminen correctamente no demuestra ni descarta la inanición. Se comparó también la configuración del enunciado (`--pistas 1 --puertas 40 --aviones 40`), con y sin `--fallo inanicion`, en Debug. Cada espera tiene 40 muestras.
+
+| Tipo de espera | Media normal (ms) | Máxima normal (ms) | Media con inanición (ms) | Máxima con inanición (ms) |
+|---|---:|---:|---:|---:|
+| Servicios | 16,17 | 24,45 | 15,99 | 19,67 |
+| Aterrizaje | 515,87 | 1086,12 | 252,14 | 523,60 |
+| Despegue | 58,55 | 64,32 | 561,05 | 591,39 |
+| Puerta | 0,00 | 0,08 | 0,00 | 0,00 |
+
+La espera máxima de despegue aumenta 9,19 veces (de 64,32 a 591,39 ms). La espera media también aumenta aproximadamente 9,58 veces. En cambio, los aterrizajes esperan menos. Esto muestra el efecto de quitar la alternancia: los despegues tienen que esperar mientras haya aterrizajes pendientes. No hace falta que se rompa un invariante para observar este problema.
 
 ## Competición
 
-Resultado verificado en Debug: 521537800 (OK). Pendientes las medianas en Release con 1, 2, 4 y 8 hilos, el número de núcleos del equipo y la explicación de los tiempos.
+Equipo de pruebas: Intel Core i7-14650HX, 16 núcleos físicos y 24 procesadores lógicos, Windows, Visual Studio. Compilación Release correcta. Se ejecutó `competicion --hilos H --veces 5` para H = 1, 2, 4 y 8. Todos devolvieron 521537800, el resultado que se había verificado con `--comprobar` en Debug.
+
+| Hilos | Medición 1 (ms) | Medición 2 (ms) | Medición 3 (ms) | Medición 4 (ms) | Medición 5 (ms) | Mediana (ms) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 3765,49 | 3739,09 | 3731,99 | 3731,45 | 3704,92 | 3731,99 |
+| 2 | 2808,25 | 2814,35 | 2806,72 | 2832,27 | 2802,00 | 2808,25 |
+| 4 | 1642,87 | 1637,11 | 1646,62 | 1647,40 | 1642,54 | 1642,87 |
+| 8 | 986,589 | 944,001 | 996,931 | 988,508 | 999,403 | 988,508 |
+
+Al repartir los valores entre varios hilos, cada uno calcula un producto parcial y al final se combinan los resultados. Con 8 hilos obtenemos el mejor tiempo de las configuraciones probadas: aproximadamente 3,78 veces más rápido que con un hilo, con una reducción del tiempo del 73,51 %. La mejora no es perfectamente proporcional al número de hilos por el coste de crearlos, coordinarlos y compartir recursos del procesador. Elegimos 8 hilos para la competición.
 
 ## Registro de elaboración
 
 El 1/12/2026 se utilizó ChatGPT para extraer y explicar los resultados de los cinco archivos de salida aportados (puerta1.txt, puerta8.txt, carrera.txt, interbloqueo.txt e inanicion.txt). No se han inventado resultados de pruebas pendientes.
+

@@ -47,4 +47,4 @@ build\competicion\Release\competicion.exe --comprobar
 build\competicion\Release\competicion.exe --hilos 8 --veces 5
 ```
 
-Se propone medir la versión con 8 hilos, pendiente de confirmar cuál es la mejor configuración con las mediciones de 1, 2, 4 y 8 hilos.
+Se utilizarán 8 hilos para la competición, ya que han obtenido el mejor resultado de las configuraciones probadas, con una mediana de 988,508 ms.
