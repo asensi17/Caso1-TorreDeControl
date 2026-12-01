@@ -15,7 +15,7 @@ public:
     // Adquiere un permiso: si '_valor' es 0, el hilo espera dormido hasta que haya uno disponible
     void acquire();
 
-    // Libera un permiso: incrementa '_valor' en 1 y despierta a un hilo que esté esperand
+    // Libera un permiso: incrementa '_valor' en 1 y despierta a un hilo que esté esperando
     void release();
 
     // Intenta adquirir un permiso esperando como máximo 'plazo', si expira el tiempo, devuelve false 
