@@ -30,7 +30,7 @@ std::uint64_t producto(int hilos) {
         std::uint64_t fin = (t == numHilos - 1) ? N_VALORES : (t + 1) * tamanoBloque;
 
         // Capturamos por copia (=) los límites y 't', y por referencia (&) el vector 'parciales'
-        trabajadores.emplace_back([=, &parciales, t]() {
+        trabajadores.emplace_back([=, &parciales]() {
             std::uint64_t acumulador = 1;
             for (std::uint64_t i = inicio; i < fin; ++i) {
                 acumulador = (acumulador * valor(i)) % MODULO;
